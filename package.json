@@ -1,0 +1,39 @@
+{
+  "name": "tex-to-svg-docker",
+  "version": "0.0.0",
+  "description": "Docker service that converts a TeX string to SVG or PNG.",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cheminfo/tex-to-svg-docker.git"
+  },
+  "homepage": "https://github.com/cheminfo/tex-to-svg-docker#readme",
+  "bugs": {
+    "url": "https://github.com/cheminfo/tex-to-svg-docker/issues"
+  },
+  "author": "Luc Patiny",
+  "license": "MIT",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "eslint": "eslint src",
+    "eslint-fix": "npm run eslint -- --fix",
+    "prettier": "prettier --check .",
+    "prettier-write": "prettier --write .",
+    "start": "node src/index.js",
+    "test": "npm run eslint && npm run prettier"
+  },
+  "dependencies": {
+    "mathjax-node": "^2.1.1",
+    "sharp": "^0.34.4"
+  },
+  "devDependencies": {
+    "eslint": "^9.37.0",
+    "eslint-config-cheminfo": "^18.0.0",
+    "globals": "^17.5.0",
+    "prettier": "^3.6.2"
+  }
+}

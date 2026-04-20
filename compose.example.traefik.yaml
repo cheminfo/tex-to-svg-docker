@@ -1,0 +1,45 @@
+# Traefik reverse-proxy deployment — no port published on the host.
+#
+# The host must already run a Traefik instance on an external Docker network
+# named `traefik`, with a `websecure` entrypoint and a `letsencrypt` cert resolver.
+# Adjust the Host(...) label below to your chosen hostname.
+#
+# Copy this file to compose.yaml and run: docker compose up -d
+
+services:
+  tex-to-svg:
+    image: ghcr.io/cheminfo/tex-to-svg-docker:latest
+    build: .
+    restart: unless-stopped
+    init: true
+    read_only: true
+    env_file: .env
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 256
+    tmpfs:
+      - /tmp:size=64m
+    ulimits:
+      core: 0
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+    networks:
+      - default
+      - traefik
+    labels:
+      - 'traefik.enable=true'
+      - 'traefik.http.routers.tex-to-svg.rule=Host(`tex-to-svg.cheminfo.org`)'
+      - 'traefik.http.routers.tex-to-svg.entrypoints=websecure'
+      - 'traefik.http.routers.tex-to-svg.tls.certresolver=letsencrypt'
+      - 'traefik.http.services.tex-to-svg.loadbalancer.server.port=${PORT:-3043}'
+
+networks:
+  traefik:
+    external: true

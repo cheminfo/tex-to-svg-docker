@@ -1,0 +1,59 @@
+# Cloudflare Tunnel deployment — no port published on the host.
+#
+# Cloudflare dashboard (https://dash.cloudflare.com):
+#   Networking → Tunnels → Create a tunnel → Cloudflared connector →
+#   copy the token into .env as TUNNEL_TOKEN=... → open the tunnel →
+#   Published applications tab → add application with
+#   Service = HTTP, URL = tex-to-svg:${PORT} (default tex-to-svg:3043),
+#   hostname = tex-to-svg.lactame.com.
+#
+# Copy this file to compose.yaml and run: docker compose up -d
+
+services:
+  tex-to-svg:
+    image: ghcr.io/cheminfo/tex-to-svg-docker:latest
+    build: .
+    restart: unless-stopped
+    init: true
+    read_only: true
+    env_file: .env
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 1g
+    cpus: 2
+    pids_limit: 256
+    tmpfs:
+      - /tmp:size=64m
+    ulimits:
+      core: 0
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
+
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    init: true
+    read_only: true
+    command: tunnel --no-autoupdate run --token ${TUNNEL_TOKEN}
+    env_file: .env
+    depends_on:
+      - tex-to-svg
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    mem_limit: 128m
+    cpus: 1
+    pids_limit: 64
+    ulimits:
+      core: 0
+    logging:
+      driver: json-file
+      options:
+        max-size: '10m'
+        max-file: '3'
